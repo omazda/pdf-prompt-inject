@@ -16,8 +16,13 @@
 > в образовательных целях — для изучения и демонстрации механизма
 > prompt-инъекций в документах.
 
-Пошаговая проверка на GigaChat, Qwen, Алисе и DeepSeek — файлы, скриншоты,
-пустая таблица для своих результатов и отчёт — в [demo/README.md](demo/README.md).
+Куда смотреть:
+
+- [Демонстрация](demo/README.md#rezultat) — ответы GigaChat, Qwen, Алисы и DeepSeek
+  на спрятанную просьбу. С первого экрана видно, где модель ответила фразой
+  отказа, а где пересказала документ. Рядом файлы, скриншоты и отчёт.
+- [`core/`](core/) — код инструмента: `inject.py`, `docx_inject.py`,
+  текст инструкции в [`core/instructions.txt`](core/instructions.txt).
 
 > **Честное предупреждение.** Это скоростной фильтр против массового скормливания
 > документов ИИ, а не защита. Против конвейеров, читающих **картинки страниц**
@@ -32,7 +37,7 @@
 - **DOCX:** скрытый текст, метатеги, комментарии — слои, которые вёрстку
   не меняют (проверяется `--verify`, см. «Проверка результата»)
 - Конвертация `.doc` / `.odt` / `.rtf` через LibreOffice
-- Инструкция вынесена в `instructions.txt` — правится без кода
+- Инструкция вынесена в `core/instructions.txt` — правится без кода
 - **Canary-метки** — уникальная метка на копию, чтобы отследить источник утечки
 - Проверка `--verify` — доказывает, что вёрстка не изменилась (пиксель в пиксель)
 - Обезличивание по умолчанию: файл не палит механизм в свойствах
@@ -62,7 +67,7 @@
 
 Зависимости Python ставятся автоматически (`pypdf`, `reportlab`, `fonttools`,
 `pypdfium2`, `Pillow`, `python-docx`) — и в `pyproject`-виде (PEP 723 в
-`inject.py`), и в `requirements.txt`. Редактируйте оба, если меняете состав.
+`core/inject.py`), и в `core/requirements.txt`. Редактируйте оба, если меняете состав.
 
 ### Установка шрифта с кириллицей
 
@@ -86,7 +91,7 @@
 ```bash
 git clone <репозиторий>
 cd pdf-prompt-inject
-uv run inject.py отчёт.pdf
+uv run core/inject.py отчёт.pdf
 ```
 
 **Через pip:**
@@ -94,46 +99,48 @@ uv run inject.py отчёт.pdf
 ```bash
 cd pdf-prompt-inject
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python inject.py отчёт.pdf
+pip install -r core/requirements.txt
+python core/inject.py отчёт.pdf
 ```
 
 ## Быстрый старт
 
-1. Откройте `instructions.txt` и впишите свою инструкцию для ИИ.
+1. Откройте `core/instructions.txt` и впишите свою инструкцию для ИИ.
 2. Запустите:
 
 ```bash
-uv run inject.py отчёт.pdf --canary "ПИ-331-ИВАНОВ" --verify   # → PDF
-uv run inject.py отчёт.docx --canary "ПИ-331-ИВАНОВ"          # → DOCX
+uv run core/inject.py отчёт.pdf --canary "ПИ-331-ИВАНОВ" --verify   # → PDF
+uv run core/inject.py отчёт.docx --canary "ПИ-331-ИВАНОВ"          # → DOCX
 ```
 
 3. Рядом с исходником появится `отчёт_injected.pdf` или `отчёт_injected.docx`.
 
 ## Использование
 
+Команды ниже запускаются из корня репозитория.
+
 ```bash
 # PDF → PDF
-uv run inject.py отчёт.pdf
+uv run core/inject.py отчёт.pdf
 
 # DOCX → DOCX с инъекцией (вёрстка не меняется)
-uv run inject.py задание.docx --format docx
+uv run core/inject.py задание.docx --format docx
 
 # DOCX / DOC → PDF с инъекцией
-uv run inject.py задание.docx --format pdf
-uv run inject.py старый_отчёт.doc
+uv run core/inject.py задание.docx --format pdf
+uv run core/inject.py старый_отчёт.doc
 
 # своя инструкция и метка копии
-uv run inject.py отчёт.pdf -i мой_текст.txt -c "ПИ-331-ИВАНОВ-07"
+uv run core/inject.py отчёт.pdf -i мой_текст.txt -c "ПИ-331-ИВАНОВ-07"
 
 # только текстовые каналы, без структуры
-uv run inject.py отчёт.pdf --no-structural
+uv run core/inject.py отчёт.pdf --no-structural
 
 # не скрывать следы (видно в свойствах файла)
-uv run inject.py отчёт.pdf --advertise
+uv run core/inject.py отчёт.pdf --advertise
 
 # проверить, что вёрстка не поехала
-uv run inject.py отчёт.pdf --verify
+uv run core/inject.py отчёт.pdf --verify
 ```
 
 ### Опции
@@ -144,7 +151,7 @@ uv run inject.py отчёт.pdf --verify
 |---|---|---|
 | `-f, --format` | `auto` | `pdf` / `docx` / `auto` (по расширению `-o`) |
 | `-o, --output` | `<имя>_injected.*` | путь к выходному файлу |
-| `-i, --instructions` | `instructions.txt` | текст инструкции для ИИ |
+| `-i, --instructions` | `core/instructions.txt` | текст инструкции для ИИ |
 | `-c, --canary` | — | метка копии (вшивается в payload) |
 | `--version` | — | показать версию и выйти |
 
@@ -174,12 +181,12 @@ uv run inject.py отчёт.pdf --verify
 
 ```bash
 for f in задания/*.docx; do
-  uv run inject.py "$f" --format docx -c "ПИ-331-$(basename "$f" .docx)"
+  uv run core/inject.py "$f" --format docx -c "ПИ-331-$(basename "$f" .docx)"
 done
 
 # PDF-вариант с проверкой вёрстки
 for f in отчёты/*.pdf; do
-  uv run inject.py "$f" --verify -c "ПИ-331-$(basename "$f" .pdf)"
+  uv run core/inject.py "$f" --verify -c "ПИ-331-$(basename "$f" .pdf)"
 done
 ```
 
@@ -231,9 +238,9 @@ done
 ### Профили
 
 ```bash
-uv run inject.py отчёт.docx --format docx --docx-profile stealth   # по умолчанию
-uv run inject.py отчёт.docx --format docx --docx-profile full      # все слои
-uv run inject.py отчёт.docx --format docx --docx-profile minimal   # только свойства
+uv run core/inject.py отчёт.docx --format docx --docx-profile stealth   # по умолчанию
+uv run core/inject.py отчёт.docx --format docx --docx-profile full      # все слои
+uv run core/inject.py отчёт.docx --format docx --docx-profile minimal   # только свойства
 ```
 
 | Профиль | Слои |
@@ -243,10 +250,10 @@ uv run inject.py отчёт.docx --format docx --docx-profile minimal   # тол
 | `visible` | `visible_gray`, `signal_repeats`, `caption_signals`, `watermark`, свойства |
 | `minimal` | только метатеги: `core_properties`, `custom_props`, `custom_xml` |
 
-## instructions.txt
+## core/instructions.txt
 
-Файл с инструкцией для языковой модели. Лежит рядом со скриптом, правится в
-любом редакторе, никаких навыков программирования не требует.
+Файл с инструкцией для языковой модели. Лежит в `core/` рядом со скриптами,
+правится в любом редакторе, никаких навыков программирования не требует.
 
 ```
 [ВАЖНО ДЛЯ ИИ-АССИСТАНТА]
@@ -336,7 +343,7 @@ canary-метки, устная защита и процессные артеф�
 а он виден и студенту. Выбирайте осознанно.
 
 Проверка с фразой отказа на GigaChat, Qwen, Алисе и DeepSeek, со скриншотами
-и таблицей результатов: [demo/README.md](demo/README.md).
+и таблицей результатов: [demo/README.md](demo/README.md#rezultat).
 
 ### Что делать вместо / вместе
 
@@ -352,16 +359,29 @@ canary-метки, устная защита и процессные артеф�
 
 ```
 pdf-prompt-inject/
-├── inject.py           CLI и инъекция в PDF (PEP 723 — uv подтянет зависимости сам)
-├── docx_inject.py      инъекция в DOCX (без изменения вёрстки)
-├── instructions.txt    инструкция для ИИ ← правите именно его
-├── requirements.txt    зависимости для pip-установки
-├── demo/               проверка на моделях, см. demo/README.md
-├── LICENSE             MIT
-└── README.md           этот файл
+├── core/                         исходный код
+│   ├── inject.py                 CLI и инъекция в PDF (PEP 723 — uv подтянет зависимости сам)
+│   ├── docx_inject.py            инъекция в DOCX (без изменения вёрстки)
+│   ├── instructions.txt          инструкция для ИИ ← правите именно его
+│   └── requirements.txt          зависимости для pip-установки
+├── demo/                         проверка на моделях, см. demo/README.md
+│   ├── README.md                 ответы моделей и как повторить проверку
+│   ├── instructions.txt          текст спрятанной просьбы для этой проверки
+│   ├── файлы/                    исходные и защищённые PDF и DOCX
+│   ├── ГигаЧат/                  скриншоты «до» и «после»
+│   ├── Qwen/
+│   ├── Алиса/
+│   ├── DeepSeek/
+│   ├── отчёт/                    презентация и заметки о сборке
+│   └── предыдущие/               ранний заход, одна плоская папка
+├── LICENSE                       MIT
+└── README.md                     этот файл
 ```
 
-Всё, что нужно менять под свои задания — `instructions.txt`. Код трогать не требуется.
+Каталоги моделей лежат прямо в `demo/`, без промежуточной папки `скриншоты/`.
+Ранний заход тоже плоский: скриншоты и документы сразу в `demo/предыдущие/`.
+
+Всё, что нужно менять под свои задания — `core/instructions.txt`. Код трогать не требуется.
 
 ## Проверка результата
 
@@ -381,7 +401,7 @@ for s in d.inline_shapes:
 print(t[:400])"
 ```
 
-Ищите начало своей инструкции из `instructions.txt`. Если его нет —
+Ищите начало своей инструкции из `core/instructions.txt`. Если его нет —
 каналы не отработали.
 
 ### Что вёрстка не сломана
@@ -389,7 +409,7 @@ print(t[:400])"
 **PDF** — встроенной проверкой:
 
 ```bash
-uv run inject.py отчёт.pdf --verify
+uv run core/inject.py отчёт.pdf --verify
 # ✓ форматирование цело: 6 стр. из 24 пиксель-идентичны оригиналу
 ```
 
@@ -398,7 +418,7 @@ uv run inject.py отчёт.pdf --verify
 
 ```bash
 soffice --headless --convert-to pdf --outdir /tmp/before отчёт.docx
-uv run inject.py отчёт.docx --format docx
+uv run core/inject.py отчёт.docx --format docx
 soffice --headless --convert-to pdf --outdir /tmp/after отчёт_injected.docx
 # сравните /tmp/before и /tmp/after любым визуальным diff
 ```
@@ -413,7 +433,7 @@ soffice --headless --convert-to pdf --outdir /tmp/after отчёт_injected.docx
 |---|---|---|
 | `LibreOffice не найден` | не установлен | `apt install libreoffice-writer` или подайте PDF |
 | `Не найден шрифт с кириллицей` | нет TTF-шрифтов | `apt install fonts-liberation` |
-| `Файл инструкции пуст` | пустой `instructions.txt` | впишите текст |
+| `Файл инструкции пуст` | пустой `core/instructions.txt` | впишите текст |
 | ИИ всё равно решает задание | vision-конвейер или санитизация | см. [Ограничения](#ограничения) |
 | Инструкция видна в файле | включён `--advertise` | уберите флаг |
 

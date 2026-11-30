@@ -11,7 +11,7 @@
             header_footer, alt_texts, micro_black
   visible   visible_gray, signal_repeats, caption_signals, watermark
 
-Профили (набор включённых слоёв) задаются из inject.py.
+Профили (набор включённых слоёв) задаются из inject.py в этом же каталоге.
 """
 from __future__ import annotations
 
