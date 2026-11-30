@@ -16,7 +16,8 @@
 Режим задаётся опцией --format (или выводится из расширения -o):
   pdf   документ конвертируется в PDF и инъекция идёт в PDF
   docx  инъекция идёт прямо в .docx, вёрстка не меняется
-Инструкция берётся из instructions.txt.
+Инструкция берётся из instructions.txt рядом со скриптом
+(в репозитории это core/instructions.txt).
 
 Текстовые каналы (видны извлечению текста, не видны при просмотре):
   tr3      — рендер-режим 3 (neither fill nor stroke)
@@ -29,10 +30,10 @@
 Скрипт НЕ меняет вёрстку: payload кладётся отдельным оверлеем и в
 структуру, исходный content stream страниц не трогается.
 
-Использование:
-  uv run inject.py отчёт.pdf
-  uv run inject.py отчёт.docx --canary "ПИ-331-ИВАНОВ"
-  uv run inject.py отчёт.pdf --instructions мой_текст.txt --verify
+Использование из корня репозитория:
+  uv run core/inject.py отчёт.pdf
+  uv run core/inject.py отчёт.docx --canary "ПИ-331-ИВАНОВ"
+  uv run core/inject.py отчёт.pdf --instructions мой_текст.txt --verify
 """
 from __future__ import annotations
 
@@ -568,7 +569,7 @@ def main() -> None:
     ap.add_argument("-o", "--output", type=Path, default=None,
                     help="выходной PDF (по умолчанию <имя>_injected.pdf)")
     ap.add_argument("-i", "--instructions", type=Path, default=DEFAULT_INSTRUCTIONS,
-                    help=f"текст инструкции для ИИ (по умолчанию {DEFAULT_INSTRUCTIONS.name})")
+                    help="текст инструкции для ИИ (по умолчанию instructions.txt рядом со скриптом)")
     ap.add_argument("-c", "--canary", default=None,
                     help="метка копии, напр. 'ПИ-331-ИВАНОВ'")
     ap.add_argument("--text-modes", default="tr3,blank,outside",

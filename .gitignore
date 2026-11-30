@@ -18,9 +18,10 @@ uv.lock
 *.doc
 *.odt
 *.rtf
+# Тексты инструкции лежат в core/instructions.txt и в demo/
 !instructions.txt
 
-# Учебные файлы demo/ — часть инструкции, их ищут по ссылкам из demo/README.md
+# Учебные файлы demo/ — часть демонстрации, их ищут по ссылкам из demo/README.md
 !demo/**/*.docx
 !demo/**/*.doc
 !demo/**/*.pdf
