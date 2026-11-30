@@ -18,16 +18,12 @@ uv.lock
 *.doc
 *.odt
 *.rtf
-# Тексты инструкции лежат в core/instructions.txt и в demo/
+# Тексты инструкции: core/instructions.txt и папка со вставкой
 !instructions.txt
 
-# Учебные файлы demo/ — часть демонстрации, их ищут по ссылкам из demo/README.md
-!demo/**/*.docx
-!demo/**/*.doc
-!demo/**/*.pdf
-
-# Те же учебные файлы в корне, под именем «Закон об ИИ»
+# Учебные файлы, на которые ссылается README
 !Для демонстрации*/Закон об ИИ.docx
+!отчёт/*.docx
 
 # ОС и редакторы
 .DS_Store
